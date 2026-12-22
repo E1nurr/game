@@ -1,1670 +1,189 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Design Quest — Цифровой город</title>
-
-<style>
-:root {
-    --bg: #0c1020;
-    --panel: #171d30;
-    --border: #303950;
-    --text: #f1f5f9;
-    --muted: #b1bdd0;
-    --accent: #c4f45c;
-    --danger: #ff8585;
-}
-
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: Arial, sans-serif;
-    line-height: 1.6;
-}
-
-button {
-    font: inherit;
-    cursor: pointer;
-}
-
-button:focus-visible {
-    outline: 3px solid #60a5fa;
-    outline-offset: 4px;
-}
-
-button:disabled {
-    opacity: .45;
-    cursor: not-allowed;
-}
-
-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 20px;
-    padding: 20px 6%;
-    border-bottom: 1px solid var(--border);
-}
-
-.logo {
-    font-size: 23px;
-    font-weight: 900;
-    letter-spacing: -1px;
-}
-
-.logo span {
-    color: var(--accent);
-}
-
-.stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.stat {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 8px 16px;
-}
-
-.stat strong {
-    color: var(--accent);
-}
-
-main {
-    max-width: 1200px;
-    margin: auto;
-    padding: 40px 24px;
-}
-
-.screen {
-    display: none;
-}
-
-.screen.active {
-    display: block;
-}
-
-.eyebrow {
-    color: var(--accent);
-    font-size: .85em;
-    font-weight: bold;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-}
-
-h1 {
-    font-size: clamp(36px, 7vw, 82px);
-    line-height: 1.05;
-    letter-spacing: -2px;
-    margin: 20px 0;
-}
-
-h2 {
-    font-size: clamp(25px, 4vw, 40px);
-    line-height: 1.2;
-}
-
-p {
-    color: var(--muted);
-}
-
-.hero {
-    padding: 65px 40px;
-    border-radius: 24px;
-    border: 1px solid var(--border);
-    background:
-        radial-gradient(
-            ellipse at top right,
-            #344b2c,
-            transparent 55%
-        ),
-        var(--panel);
-}
-
-.hero p {
-    max-width: 650px;
-    font-size: 1.1em;
-}
-
-.btn {
-    border: 0;
-    border-radius: 12px;
-    background: var(--accent);
-    color: #17200b;
-    font-weight: bold;
-    padding: 14px 24px;
-    margin: 8px 8px 8px 0;
-}
-
-.btn:hover:not(:disabled) {
-    filter: brightness(1.1);
-}
-
-.btn.secondary {
-    background: var(--panel);
-    color: var(--text);
-    border: 1px solid var(--border);
-}
-
-.features,
-.map-grid {
-    display: grid;
-    grid-template-columns:
-        repeat(auto-fit, minmax(210px, 1fr));
-    gap: 16px;
-    margin: 25px 0;
-}
-
-.feature,
-.location,
-.panel {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 24px;
-}
-
-.feature strong {
-    font-size: 1.15em;
-}
-
-.location {
-    text-align: left;
-    color: var(--text);
-    width: 100%;
-}
-
-.location:hover:not(:disabled) {
-    border-color: var(--accent);
-}
-
-.location.completed {
-    border-color: var(--accent);
-}
-
-.location-icon {
-    font-size: 42px;
-    display: block;
-    margin-bottom: 15px;
-}
-
-.location small {
-    color: var(--muted);
-    display: block;
-}
-
-.progress {
-    height: 8px;
-    border-radius: 20px;
-    background: var(--border);
-    overflow: hidden;
-    margin: 15px 0 30px;
-}
-
-.progress-fill {
-    height: 100%;
-    width: 0%;
-    background: var(--accent);
-    transition: width .3s;
-}
-
-.scene {
-    min-height: 200px;
-    border-radius: 20px;
-    background: linear-gradient(
-        135deg,
-        #253753,
-        #182333
-    );
-    border: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 90px;
-    margin-bottom: 20px;
-}
-
-.dialogue {
-    display: flex;
-    gap: 18px;
-    align-items: flex-start;
-    padding: 24px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    margin-bottom: 20px;
-}
-
-.avatar {
-    font-size: 42px;
-    flex-shrink: 0;
-}
-
-.dialogue p {
-    margin: 5px 0 0;
-}
-
-.character {
-    color: var(--accent);
-    font-weight: bold;
-}
-
-.question {
-    font-size: 1.2em;
-    font-weight: bold;
-    margin: 20px 0;
-}
-
-.option {
-    width: 100%;
-    display: block;
-    text-align: left;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    color: var(--text);
-    border-radius: 12px;
-    padding: 16px 20px;
-    margin: 10px 0;
-}
-
-.option:hover:not(:disabled) {
-    border-color: var(--accent);
-}
-
-.option.correct {
-    border-color: var(--accent);
-    background: #23351c;
-    color: #e6ffc4;
-}
-
-.option.wrong {
-    border-color: var(--danger);
-    background: #40232d;
-    color: #ffe0e0;
-}
-
-.feedback {
-    padding: 16px;
-    border-left: 4px solid var(--accent);
-    background: var(--bg);
-    border-radius: 8px;
-    margin: 16px 0;
-}
-
-.feedback:empty {
-    display: none;
-}
-
-.hint {
-    color: #f6d58a;
-    margin-top: 15px;
-}
-
-.preview {
-    background: #ffffff;
-    color: #172554;
-    padding: 20px;
-    border-radius: 12px;
-    margin: 15px 0;
-}
-
-.mock-header {
-    background: #172554;
-    color: white;
-    padding: 14px;
-    border-radius: 6px;
-}
-
-.mock-menu {
-    padding: 10px;
-    background: #dbeafe;
-}
-
-.mock-content {
-    padding: 30px 15px;
-    background: #f1f5f9;
-}
-
-.mock-button {
-    display: inline-block;
-    background: #1d4ed8;
-    color: white;
-    padding: 8px 16px;
-    border-radius: 6px;
-}
-
-.mock-footer {
-    background: #334155;
-    color: white;
-    padding: 10px;
-}
-
-.contrast-demo {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-}
-
-.contrast-demo div {
-    padding: 20px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-}
-
-.result {
-    text-align: center;
-    padding: 45px 20px;
-}
-
-.result-score {
-    font-size: 75px;
-    color: var(--accent);
-    font-weight: bold;
-}
-
-.result-icon {
-    font-size: 80px;
-}
-
-.settings {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    z-index: 20;
-}
-
-.settings-panel {
-    display: none;
-    width: min(300px, 85vw);
-    background: var(--panel);
-    border: 1px solid var(--border);
-    padding: 20px;
-    border-radius: 16px;
-    margin-bottom: 10px;
-}
-
-.settings-panel.open {
-    display: block;
-}
-
-.settings-panel label {
-    display: block;
-    margin: 12px 0;
-}
-
-.settings-panel input {
-    accent-color: var(--accent);
-}
-
-body.large-text {
-    font-size: 20px;
-}
-
-body.high-contrast {
-    --bg: #000;
-    --panel: #111;
-    --text: #fff;
-    --muted: #fff;
-    --border: #aaa;
-    --accent: #ffff00;
-}
-
-body.readable {
-    letter-spacing: .04em;
-    word-spacing: .12em;
-    line-height: 1.9;
-}
-
-footer {
-    padding: 25px;
-    text-align: center;
-    color: var(--muted);
-    border-top: 1px solid var(--border);
-    font-size: 13px;
-}
-
-@media (max-width: 600px) {
-    header {
-        padding: 15px;
-    }
-
-    main {
-        padding: 20px 15px;
-    }
-
-    .hero {
-        padding: 35px 20px;
-    }
-
-    .dialogue {
-        padding: 16px;
-    }
-
-    .scene {
-        min-height: 150px;
-    }
-
-    .settings {
-        bottom: 8px;
-        right: 8px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    * {
-        transition: none !important;
-    }
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Design Quest: цифровой город</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
-
 <body>
+  <a class="skip-link" href="#main">Перейти к основному содержанию</a>
 
-<header>
-    <div class="logo">DESIGN<span>QUEST.</span></div>
-
-    <div class="stats">
-        <div class="stat">
-            Опыт: <strong id="score">0</strong> XP
-        </div>
-
-        <div class="stat">
-            Этап: <strong id="stageCount">0/5</strong>
-        </div>
-    </div>
-</header>
-
-<main>
-
-<!-- ГЛАВНЫЙ ЭКРАН -->
-
-<section id="home" class="screen active">
-
-    <div class="hero">
-        <div class="eyebrow">
-            Образовательная игра
-        </div>
-
-        <h1>
-            Стань дизайнером<br>
-            цифрового города.
-        </h1>
-
-        <p>
-            Добро пожаловать в Digital City.
-            Создавай удобные интерфейсы,
-            помогай жителям города,
-            выполняй задания и развивай
-            навыки веб-дизайна.
-        </p>
-
-        <button class="btn" onclick="startGame()">
-            Начать приключение →
-        </button>
-
-        <button class="btn secondary"
-                onclick="showScreen('rules')">
-            Правила игры
-        </button>
+  <header class="topbar" role="banner">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">DQ</span>
+      <span class="brand-title">Design Quest: цифровой город</span>
     </div>
 
-    <div class="features">
-
-        <div class="feature">
-            <strong>05 миссий</strong>
-            <p>
-                Выполняй заказы городских организаций.
-            </p>
-        </div>
-
-        <div class="feature">
-            <strong>500 XP</strong>
-            <p>
-                Получай профессиональный опыт.
-            </p>
-        </div>
-
-        <div class="feature">
-            <strong>03 концовки</strong>
-            <p>
-                Твои решения определяют результат.
-            </p>
-        </div>
-
-        <div class="feature">
-            <strong>Доступность</strong>
-            <p>
-                Играй в удобном для тебя формате.
-            </p>
-        </div>
-
+    <div class="topbar-stats" aria-live="polite">
+      <span class="stat">Баллы: <strong id="scoreTotal">0</strong> / 500</span>
+      <span class="stat">Этап: <strong id="stageLabel">—</strong></span>
     </div>
 
-</section>
+    <div class="topbar-actions">
+      <button id="btnSettings" class="btn btn-ghost" type="button" aria-haspopup="dialog">
+        Доступность
+      </button>
+      <button id="btnReset" class="btn btn-ghost" type="button">
+        Сбросить прогресс
+      </button>
+    </div>
+  </header>
 
-<!-- ПРАВИЛА -->
-
-<section id="rules" class="screen">
-
-    <div class="panel">
-
-        <div class="eyebrow">Инструкция</div>
-
-        <h2>Правила игры</h2>
-
-        <p>
-            Ты — начинающий веб-дизайнер.
-            Твоя задача — улучшить сайты
-            организаций цифрового города.
+  <main id="main" class="app" role="main" tabindex="-1">
+    <!-- ГЛАВНЫЙ ЭКРАН -->
+    <section id="screen-start" class="screen active" aria-labelledby="startTitle">
+      <div class="hero">
+        <p class="eyebrow">Интерактивная образовательная игра</p>
+        <h1 id="startTitle">Design Quest:<br />цифровой город</h1>
+        <p class="hero-text">
+          Ты — начинающий веб-дизайнер. Дизайн-студия города Digital City
+          берёт тебя на стажировку. Городские организации ждут помощи:
+          их сайты плохо читаются, цвета спорят друг с другом, а интерфейсы
+          неудобны для разных пользователей. Выполняй заказы, исправляй
+          ошибки и получай баллы профессионального опыта.
         </p>
-
-        <ol>
-            <li>Пройди пять игровых миссий.</li>
-            <li>Выбирай правильные решения.</li>
-            <li>Получай до 100 XP за каждую миссию.</li>
-            <li>Подсказка уменьшает награду на 5 XP.</li>
-            <li>Неправильная попытка уменьшает награду на 5 XP.</li>
-            <li>Максимальный результат — 500 XP.</li>
-            <li>Ограничение по времени отсутствует.</li>
-        </ol>
-
-        <p>
-            Использование озвучивания, увеличенного
-            текста и других настроек доступности
-            не влияет на количество баллов.
-        </p>
-
-        <button class="btn" onclick="startGame()">
+        <div class="hero-actions">
+          <button id="btnStart" class="btn btn-primary" type="button">
             Начать игру
-        </button>
-
-        <button class="btn secondary"
-                onclick="showScreen('home')">
-            Назад
-        </button>
-
-    </div>
-
-</section>
-
-<!-- КАРТА ГОРОДА -->
-
-<section id="map" class="screen">
-
-    <div class="eyebrow">Digital City</div>
-
-    <h2>Карта города</h2>
-
-    <p>
-        Выбери доступную миссию и помоги
-        жителям улучшить цифровую среду.
-    </p>
-
-    <div class="progress"
-         role="progressbar"
-         aria-label="Прогресс игры"
-         aria-valuemin="0"
-         aria-valuemax="5"
-         aria-valuenow="0"
-         id="mapProgress">
-
-        <div class="progress-fill"
-             id="mapProgressFill"></div>
-    </div>
-
-    <div class="map-grid" id="locations"></div>
-
-    <button class="btn secondary"
-            onclick="restartGame()">
-        Начать заново
-    </button>
-
-</section>
-
-<!-- ИГРОВАЯ МИССИЯ -->
-
-<section id="game" class="screen">
-
-    <div class="eyebrow" id="missionLabel"></div>
-
-    <h2 id="missionTitle"></h2>
-
-    <div class="scene"
-         id="scene"
-         aria-hidden="true"></div>
-
-    <div class="dialogue">
-
-        <div class="avatar"
-             id="avatar"
-             aria-hidden="true"></div>
-
-        <div>
-            <div class="character"
-                 id="character"></div>
-
-            <p id="dialogue"></p>
+          </button>
+          <button id="btnContinue" class="btn btn-ghost" type="button" hidden>
+            Продолжить
+          </button>
         </div>
+        <p class="hero-note">
+          Максимум — 500 баллов. Время не ограничено.
+          Прогресс сохраняется в этом браузере.
+        </p>
+      </div>
 
-    </div>
+      <div class="map" aria-label="Карта города и этапы игры">
+        <h2 class="map-title">Карта города</h2>
+        <ol class="map-list" id="mapList">
+          <li class="map-item" data-stage="studio">
+            <span class="map-dot" aria-hidden="true"></span>
+            <span class="map-name">Дизайн-студия</span>
+            <span class="map-desc">Структура веб-страницы</span>
+            <span class="map-status" data-status="studio">Закрыто</span>
+          </li>
+          <li class="map-item" data-stage="library">
+            <span class="map-dot" aria-hidden="true"></span>
+            <span class="map-name">Городская библиотека</span>
+            <span class="map-desc">Шрифты и читаемость</span>
+            <span class="map-status" data-status="library">Закрыто</span>
+          </li>
+          <li class="map-item" data-stage="sport">
+            <span class="map-dot" aria-hidden="true"></span>
+            <span class="map-name">Спортивный клуб</span>
+            <span class="map-desc">Цвет, контраст, иерархия</span>
+            <span class="map-status" data-status="sport">Закрыто</span>
+          </li>
+          <li class="map-item" data-stage="access">
+            <span class="map-dot" aria-hidden="true"></span>
+            <span class="map-name">Центр цифровой доступности</span>
+            <span class="map-desc">Доступность интерфейсов</span>
+            <span class="map-status" data-status="access">Закрыто</span>
+          </li>
+          <li class="map-item" data-stage="final">
+            <span class="map-dot" aria-hidden="true"></span>
+            <span class="map-name">Финальный проект</span>
+            <span class="map-desc">Собери макет сайта</span>
+            <span class="map-status" data-status="final">Закрыто</span>
+          </li>
+        </ol>
+      </div>
+    </section>
 
-    <div class="panel">
-
-        <div id="questionCounter"></div>
-
-        <div class="progress">
-            <div class="progress-fill"
-                 id="questionProgress"></div>
+    <!-- ЭКРАН ИГРОВОГО ЭТАПА -->
+    <section id="screen-stage" class="screen" aria-labelledby="stageTitle">
+      <div class="stage-head">
+        <button id="btnBackToMap" class="btn btn-ghost" type="button">
+          ← На карту
+        </button>
+        <div class="progress-wrap" aria-label="Прогресс этапа">
+          <div class="progress-bar"><div id="stageProgress" class="progress-fill"></div></div>
+          <span id="stageScore" class="progress-label">0 / 100</span>
         </div>
+      </div>
 
-        <div id="visual"></div>
+      <h2 id="stageTitle" class="stage-title">Этап</h2>
 
-        <div class="question" id="question"></div>
-
-        <div id="options"></div>
-
-        <div class="feedback"
-             id="feedback"
-             role="status"
-             aria-live="polite"></div>
-
-        <div class="hint"
-             id="hintText"
-             role="status"></div>
-
-        <button class="btn secondary"
-                id="hintButton"
-                onclick="useHint()">
-            Подсказка (−5 XP)
-        </button>
-
-        <button class="btn secondary"
-                onclick="readQuestion()">
-            Озвучить задание
-        </button>
-
-        <button class="btn"
-                id="nextButton"
-                onclick="nextQuestion()"
-                hidden>
-            Продолжить →
-        </button>
-
-    </div>
-
-</section>
-
-<!-- РЕЗУЛЬТАТ -->
-
-<section id="result" class="screen">
-
-    <div class="panel result">
-
-        <div class="result-icon"
-             id="resultIcon">🏆</div>
-
-        <div class="eyebrow">
-            Приключение завершено
+      <div id="dialogue" class="dialogue" aria-live="polite">
+        <div class="dialogue-avatar" id="dialogueAvatar" aria-hidden="true">А</div>
+        <div class="dialogue-body">
+          <p class="dialogue-name" id="dialogueName">Алекс</p>
+          <p class="dialogue-text" id="dialogueText"></p>
         </div>
-
-        <h2 id="resultTitle"></h2>
-
-        <div class="result-score"
-             id="finalScore"></div>
-
-        <p id="resultMessage"></p>
-
-        <div id="resultDetails"></div>
-
-        <button class="btn"
-                onclick="restartGame()">
-            Пройти игру заново
+        <button id="btnSpeak" class="btn btn-ghost btn-small" type="button" title="Озвучить текст">
+          Озвучить
         </button>
+      </div>
 
+      <div id="taskArea" class="task-area"></div>
+
+      <div id="feedback" class="feedback" hidden aria-live="polite"></div>
+
+      <div class="stage-footer">
+        <button id="btnHint" class="btn btn-ghost" type="button">Подсказка (−5)</button>
+        <button id="btnCheck" class="btn btn-primary" type="button">Проверить</button>
+        <button id="btnNextTask" class="btn btn-primary" type="button" hidden>Далее</button>
+        <button id="btnFinishStage" class="btn btn-primary" type="button" hidden>
+          Завершить этап
+        </button>
+      </div>
+    </section>
+
+    <!-- ЭКРАН ИТОГОВ -->
+    <section id="screen-results" class="screen" aria-labelledby="resultsTitle">
+      <h2 id="resultsTitle">Итоги стажировки</h2>
+      <div id="resultsContent" class="results-content"></div>
+      <div class="results-actions">
+        <button id="btnPlayAgain" class="btn btn-primary" type="button">
+          Пройти заново
+        </button>
+        <button id="btnBackMapResults" class="btn btn-ghost" type="button">
+          На карту
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ДИАЛОГ НАСТРОЕК ДОСТУПНОСТИ -->
+  <div id="settingsModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <h2 id="settingsTitle">Настройки доступности</h2>
+
+      <div class="setting-row">
+        <label for="fontSize">Размер текста</label>
+        <input id="fontSize" type="range" min="90" max="150" step="5" value="100" />
+        <span id="fontSizeVal">100%</span>
+      </div>
+
+      <div class="setting-row">
+        <label for="lineHeight">Межстрочный интервал</label>
+        <input id="lineHeight" type="range" min="120" max="200" step="10" value="140" />
+        <span id="lineHeightVal">1.4</span>
+      </div>
+
+      <div class="setting-row">
+        <label for="highContrast">Повышенная контрастность</label>
+        <input id="highContrast" type="checkbox" />
+      </div>
+
+      <div class="setting-row">
+        <label for="voiceEnabled">Озвучивание заданий</label>
+        <input id="voiceEnabled" type="checkbox" checked />
+      </div>
+
+      <p class="modal-note">
+        Настройки сохраняются в браузере. Озвучивание работает, если в системе
+        доступен русский голос синтеза речи.
+      </p>
+
+      <button id="btnCloseSettings" class="btn btn-primary" type="button">Готово</button>
     </div>
+  </div>
 
-</section>
-
-</main>
-
-<!-- НАСТРОЙКИ ДОСТУПНОСТИ -->
-
-<div class="settings">
-
-    <div class="settings-panel"
-         id="settingsPanel">
-
-        <strong>Настройки доступности</strong>
-
-        <label>
-            <input type="checkbox"
-                   onchange="toggleSetting('large-text', this.checked)">
-            Увеличенный текст
-        </label>
-
-        <label>
-            <input type="checkbox"
-                   onchange="toggleSetting('high-contrast', this.checked)">
-            Высокая контрастность
-        </label>
-
-        <label>
-            <input type="checkbox"
-                   onchange="toggleSetting('readable', this.checked)">
-            Увеличенные интервалы
-        </label>
-
-    </div>
-
-    <button class="btn secondary"
-            id="settingsButton"
-            aria-expanded="false"
-            onclick="toggleSettings()">
-        ⚙ Доступность
-    </button>
-
-</div>
-
-<footer>
-    Design Quest © 2026 · Эльнур Байрамов<br>
-    Образовательная игра по информатике
-</footer>
-
-<script>
-
-const missions = [
-
-    // МИССИЯ 1
-
-    {
-        title: "Первый заказ",
-        location: "Дизайн-студия",
-        icon: "💻",
-        avatar: "👨‍💻",
-        character: "Алекс",
-        topic: "Структура веб-страницы",
-        dialogue:
-            "Добро пожаловать в нашу студию! " +
-            "Для начала проверим, знаешь ли ты " +
-            "основные элементы сайта.",
-
-        questions: [
-            {
-                text: "Как называется верхняя часть сайта?",
-                options: [
-                    "Footer",
-                    "Header",
-                    "Content"
-                ],
-                correct: 1,
-                hint: "В этой части обычно находится логотип.",
-                explanation: "Header — это шапка сайта."
-            },
-            {
-                text: "Для чего необходимо меню навигации?",
-                options: [
-                    "Для перехода между разделами",
-                    "Для изменения яркости экрана",
-                    "Для хранения изображений"
-                ],
-                correct: 0,
-                hint: "Навигация помогает перемещаться по сайту.",
-                explanation: "Меню помогает находить нужные разделы."
-            },
-            {
-                text: "Где находится основная информация сайта?",
-                options: [
-                    "В подвале",
-                    "В адресной строке",
-                    "В основном контенте"
-                ],
-                correct: 2,
-                hint: "Это центральная часть страницы.",
-                explanation: "Основной контент содержит информацию страницы."
-            },
-            {
-                text: "Для чего используются кнопки?",
-                options: [
-                    "Только для украшения",
-                    "Для выполнения действий",
-                    "Для хранения файлов"
-                ],
-                correct: 1,
-                hint: "Например, для отправки заявки.",
-                explanation: "Кнопки позволяют выполнять действия."
-            },
-            {
-                text: "Что обычно находится в Footer?",
-                options: [
-                    "Контакты и дополнительная информация",
-                    "Только главный заголовок",
-                    "Адресная строка браузера"
-                ],
-                correct: 0,
-                hint: "Footer находится внизу страницы.",
-                explanation: "Footer — нижняя часть сайта."
-            }
-        ]
-    },
-
-    // МИССИЯ 2
-
-    {
-        title: "Городская библиотека",
-        location: "Библиотека",
-        icon: "📚",
-        avatar: "👩‍💼",
-        character: "Мария",
-        topic: "Шрифты и читаемость",
-        dialogue:
-            "Посетители жалуются, что на нашем " +
-            "сайте сложно читать описания книг. " +
-            "Помоги сделать текст более понятным.",
-
-        questions: [
-            {
-                text: "Какой вариант оформления текста лучше?",
-                options: [
-                    "Мелкий декоративный шрифт",
-                    "Читаемый шрифт и короткие абзацы",
-                    "Несколько декоративных шрифтов"
-                ],
-                correct: 1,
-                points: 40,
-                hint: "Текст должен легко восприниматься.",
-                explanation: "Простой шрифт и короткие абзацы улучшают читаемость."
-            },
-            {
-                text: "Как поступить со слишком мелким текстом?",
-                options: [
-                    "Увеличить размер",
-                    "Уменьшить размер",
-                    "Сделать его прозрачным"
-                ],
-                correct: 0,
-                hint: "Текст должен быть хорошо различим.",
-                explanation: "Увеличение текста помогает его воспринимать."
-            },
-            {
-                text: "Как оформить длинный текст?",
-                options: [
-                    "Одним большим абзацем",
-                    "Только заглавными буквами",
-                    "Разделить на небольшие абзацы"
-                ],
-                correct: 2,
-                hint: "Разделение помогает ориентироваться в информации.",
-                explanation: "Небольшие абзацы облегчают чтение."
-            },
-            {
-                text: "Как улучшить расположение строк?",
-                options: [
-                    "Убрать все интервалы",
-                    "Использовать достаточный межстрочный интервал",
-                    "Наложить строки друг на друга"
-                ],
-                correct: 1,
-                hint: "Между строками должно быть пространство.",
-                explanation: "Достаточный интервал улучшает читаемость."
-            }
-        ]
-    },
-
-    // МИССИЯ 3
-
-    {
-        title: "Спортивный клуб",
-        location: "Спортивный центр",
-        icon: "🏀",
-        avatar: "🏋️",
-        character: "Максим",
-        topic: "Цвет и визуальная иерархия",
-        dialogue:
-            "Наши посетители не могут найти " +
-            "кнопку записи на тренировки. " +
-            "Помоги улучшить оформление сайта.",
-
-        questions: [
-            {
-                text: "Какое сочетание лучше для чтения?",
-                options: [
-                    "Светло-серый текст на белом фоне",
-                    "Тёмный текст на светлом фоне",
-                    "Белый текст на светло-жёлтом фоне"
-                ],
-                correct: 1,
-                hint: "Между текстом и фоном нужен контраст.",
-                explanation: "Достаточная контрастность улучшает читаемость."
-            },
-            {
-                text: "Как выделить главный заголовок?",
-                options: [
-                    "Увеличить размер и насыщенность",
-                    "Сделать его незаметным",
-                    "Убрать заголовок"
-                ],
-                correct: 0,
-                hint: "Важная информация должна выделяться.",
-                explanation: "Размер и насыщенность создают визуальную иерархию."
-            },
-            {
-                text: "Как сделать кнопку записи заметнее?",
-                options: [
-                    "Спрятать её в подвале",
-                    "Уменьшить до нескольких пикселей",
-                    "Использовать контраст и понятную надпись"
-                ],
-                correct: 2,
-                hint: "Пользователь должен быстро найти кнопку.",
-                explanation: "Заметная кнопка помогает выполнить нужное действие."
-            },
-            {
-                text: "Что делать с лишними украшениями?",
-                options: [
-                    "Добавить ещё больше",
-                    "Убрать элементы, мешающие восприятию",
-                    "Заменить ими основной текст"
-                ],
-                correct: 1,
-                hint: "Декор не должен мешать основной задаче.",
-                explanation: "Упрощение интерфейса помогает сосредоточиться."
-            }
-        ]
-    },
-
-    // МИССИЯ 4
-
-    {
-        title: "Доступный город",
-        location: "Центр доступности",
-        icon: "🌐",
-        avatar: "👩‍💻",
-        character: "София",
-        topic: "Инклюзивный дизайн",
-        dialogue:
-            "Хороший сайт должен учитывать " +
-            "потребности разных пользователей. " +
-            "Давай разберём несколько ситуаций.",
-
-        questions: [
-            {
-                text: "Как адаптировать видео для пользователя с нарушением слуха?",
-                options: [
-                    "Добавить субтитры",
-                    "Увеличить громкость музыки",
-                    "Ускорить видео"
-                ],
-                correct: 0,
-                hint: "Информация должна быть доступна без звука.",
-                explanation: "Субтитры передают содержание речи в текстовом виде."
-            },
-            {
-                text: "Что поможет пользователю с нарушением зрения?",
-                options: [
-                    "Мелкий текст",
-                    "Контрастность и масштабирование текста",
-                    "Текст поверх сложного изображения"
-                ],
-                correct: 1,
-                hint: "Информация должна быть хорошо различима.",
-                explanation: "Контраст и масштабирование повышают доступность."
-            },
-            {
-                text: "Что может помочь пользователю с дислексией?",
-                options: [
-                    "Длинные абзацы",
-                    "Декоративные шрифты",
-                    "Читаемый шрифт и короткие абзацы"
-                ],
-                correct: 2,
-                hint: "Материал должен быть удобен для чтения.",
-                explanation: "Простое оформление может облегчить чтение."
-            },
-            {
-                text: "Что может помочь пользователю с СДВГ?",
-                options: [
-                    "Мигающие баннеры",
-                    "Небольшие блоки и отсутствие отвлекающих элементов",
-                    "Большое количество анимаций"
-                ],
-                correct: 1,
-                hint: "Интерфейс не должен отвлекать от задания.",
-                explanation: "Небольшие блоки помогают сосредоточиться."
-            },
-            {
-                text: "Как помочь человеку, изучающему русский язык?",
-                options: [
-                    "Использовать простые объяснения и иллюстрации",
-                    "Добавить сложные термины без пояснений",
-                    "Убрать все инструкции"
-                ],
-                correct: 0,
-                hint: "Новые слова необходимо объяснять.",
-                explanation: "Простые формулировки облегчают понимание."
-            }
-        ]
-    },
-
-    // МИССИЯ 5
-
-    {
-        title: "Финальный проект",
-        location: "Новый городской сайт",
-        icon: "🚀",
-        avatar: "👨‍💻",
-        character: "Алекс",
-        topic: "Проектирование интерфейса",
-        dialogue:
-            "Ты успешно справился с заказами. " +
-            "Теперь создай концепцию нового сайта " +
-            "и примени полученные знания.",
-
-        questions: [
-            {
-                text: "С чего лучше начать проектирование?",
-                options: [
-                    "Со случайного выбора цветов",
-                    "С определения цели сайта и его структуры",
-                    "С добавления анимаций"
-                ],
-                correct: 1,
-                hint: "Сначала необходимо понять задачу пользователя.",
-                explanation: "Цель и структура определяют дальнейший дизайн."
-            },
-            {
-                text: "Какую цветовую палитру выбрать?",
-                options: [
-                    "Все доступные цвета",
-                    "Только слабоконтрастные оттенки",
-                    "Ограниченную палитру с достаточным контрастом"
-                ],
-                correct: 2,
-                hint: "Цвета должны сочетаться и не мешать чтению.",
-                explanation: "Продуманная палитра делает интерфейс целостным."
-            },
-            {
-                text: "Как оформить текст?",
-                options: [
-                    "Использовать читаемый шрифт и выделить заголовки",
-                    "Использовать десять разных шрифтов",
-                    "Сделать весь текст одинаково мелким"
-                ],
-                correct: 0,
-                hint: "Важная информация должна выделяться.",
-                explanation: "Типографика помогает организовать информацию."
-            },
-            {
-                text: "Как расположить основные элементы?",
-                options: [
-                    "В случайном порядке",
-                    "Логично, с учётом задач пользователя",
-                    "Спрятать меню и кнопки"
-                ],
-                correct: 1,
-                hint: "Пользователь должен легко ориентироваться.",
-                explanation: "Логичная структура делает сайт удобнее."
-            },
-            {
-                text: "Что необходимо проверить перед завершением проекта?",
-                options: [
-                    "Только количество изображений",
-                    "Только наличие анимации",
-                    "Читаемость, контрастность, навигацию и доступность"
-                ],
-                correct: 2,
-                hint: "Сайт должен быть удобен разным пользователям.",
-                explanation: "Проверка доступности — важная часть проектирования."
-            }
-        ]
-    }
-];
-
-let currentMission = 0;
-let currentQuestion = 0;
-let totalScore = 0;
-let missionScore = 0;
-let penalty = 0;
-let completed = [];
-let missionResults = [];
-let answered = false;
-let hintUsed = false;
-let projectType = "";
-
-const $ = id => document.getElementById(id);
-
-function showScreen(id) {
-    document.querySelectorAll(".screen")
-        .forEach(screen => {
-            screen.classList.remove("active");
-        });
-
-    $(id).classList.add("active");
-
-    window.scrollTo(0, 0);
-}
-
-function updateStats() {
-    $("score").textContent = totalScore;
-    $("stageCount").textContent =
-        completed.length + "/5";
-}
-
-function startGame() {
-    renderMap();
-    showScreen("map");
-}
-
-function renderMap() {
-
-    $("locations").innerHTML = "";
-
-    missions.forEach((mission, index) => {
-
-        const done = completed.includes(index);
-        const unlocked =
-            index === completed.length && !done;
-
-        const button =
-            document.createElement("button");
-
-        button.className =
-            "location" + (done ? " completed" : "");
-
-        button.disabled = !unlocked;
-
-        button.innerHTML = `
-            <span class="location-icon"
-                  aria-hidden="true">
-                ${mission.icon}
-            </span>
-            <small>МИССИЯ 0${index + 1}</small>
-            <h3>${mission.location}</h3>
-            <p>${mission.topic}</p>
-            <small>
-                ${done
-                    ? "✓ Выполнено — " +
-                      missionResults[index] + " XP"
-                    : unlocked
-                        ? "Доступно →"
-                        : "🔒 Заблокировано"}
-            </small>
-        `;
-
-        button.onclick = () => openMission(index);
-
-        $("locations").appendChild(button);
-    });
-
-    $("mapProgressFill").style.width =
-        completed.length / 5 * 100 + "%";
-
-    $("mapProgress").setAttribute(
-        "aria-valuenow",
-        completed.length
-    );
-
-    updateStats();
-}
-
-function openMission(index) {
-
-    if (index !== completed.length) return;
-
-    currentMission = index;
-    currentQuestion = 0;
-    missionScore = 0;
-
-    const mission = missions[index];
-
-    $("missionLabel").textContent =
-        "Миссия 0" + (index + 1);
-
-    $("missionTitle").textContent =
-        mission.title;
-
-    $("scene").textContent = mission.icon;
-    $("avatar").textContent = mission.avatar;
-    $("character").textContent = mission.character;
-    $("dialogue").textContent = mission.dialogue;
-
-    showScreen("game");
-
-    if (index === 4) {
-        selectProject();
-    } else {
-        renderQuestion();
-    }
-}
-
-function selectProject() {
-
-    $("questionCounter").textContent =
-        "Выбор проекта";
-
-    $("questionProgress").style.width = "0%";
-
-    $("question").textContent =
-        "Какой сайт ты хочешь спроектировать?";
-
-    $("visual").innerHTML = "";
-    $("feedback").textContent = "";
-    $("hintText").textContent = "";
-
-    $("hintButton").hidden = true;
-    $("nextButton").hidden = true;
-
-    $("options").innerHTML = "";
-
-    [
-        "Городской музей",
-        "Образовательный центр",
-        "Спортивный фестиваль"
-    ].forEach(project => {
-
-        const button =
-            document.createElement("button");
-
-        button.className = "option";
-        button.textContent = project;
-
-        button.onclick = () => {
-            projectType = project;
-
-            $("dialogue").textContent =
-                "Отличный выбор! Твой проект — " +
-                project + ". Приступим к работе.";
-
-            renderQuestion();
-        };
-
-        $("options").appendChild(button);
-    });
-}
-
-function renderQuestion() {
-
-    const mission = missions[currentMission];
-    const q = mission.questions[currentQuestion];
-
-    answered = false;
-    hintUsed = false;
-    penalty = 0;
-
-    $("questionCounter").textContent =
-        "Задание " +
-        (currentQuestion + 1) +
-        " из " +
-        mission.questions.length;
-
-    $("questionProgress").style.width =
-        currentQuestion /
-        mission.questions.length * 100 + "%";
-
-    $("question").textContent = q.text;
-
-    $("feedback").textContent = "";
-    $("hintText").textContent = "";
-    $("options").innerHTML = "";
-
-    $("hintButton").hidden = false;
-    $("hintButton").disabled = false;
-    $("nextButton").hidden = true;
-
-    renderVisual();
-
-    q.options.forEach((option, index) => {
-
-        const button =
-            document.createElement("button");
-
-        button.className = "option";
-
-        button.textContent =
-            String.fromCharCode(65 + index) +
-            ". " + option;
-
-        button.onclick = () =>
-            checkAnswer(index, button);
-
-        $("options").appendChild(button);
-    });
-}
-
-function renderVisual() {
-
-    $("visual").innerHTML = "";
-
-    if (currentMission === 0) {
-
-        $("visual").innerHTML = `
-            <div class="preview"
-                 aria-label="Схема структуры сайта">
-
-                <div class="mock-header">
-                    Логотип и название сайта
-                </div>
-
-                <div class="mock-menu">
-                    Главная · Услуги · Контакты
-                </div>
-
-                <div class="mock-content">
-                    <strong>Главный заголовок</strong>
-                    <p style="color:#334155">
-                        Основная информация страницы
-                    </p>
-                    <span class="mock-button">
-                        Подробнее
-                    </span>
-                </div>
-
-                <div class="mock-footer">
-                    Контактная информация
-                </div>
-            </div>
-        `;
-    }
-
-    if (
-        currentMission === 2 &&
-        currentQuestion === 0
-    ) {
-
-        $("visual").innerHTML = `
-            <div class="preview">
-                <div class="contrast-demo">
-
-                    <div style="
-                        background:#fff;
-                        color:#bdbdbd">
-
-                        Низкий контраст
-
-                    </div>
-
-                    <div style="
-                        background:#fff;
-                        color:#172554">
-
-                        Высокий контраст
-
-                    </div>
-
-                </div>
-            </div>
-        `;
-    }
-}
-
-function checkAnswer(index, button) {
-
-    if (answered) return;
-
-    const mission = missions[currentMission];
-    const q = mission.questions[currentQuestion];
-
-    const basePoints =
-        q.points || 100 / mission.questions.length;
-
-    if (index === q.correct) {
-
-        answered = true;
-
-        const earned = Math.max(
-            0,
-            basePoints - penalty
-        );
-
-        missionScore += earned;
-
-        button.classList.add("correct");
-
-        $("feedback").textContent =
-            "Правильно! +" +
-            earned + " XP. " +
-            q.explanation;
-
-        document.querySelectorAll(".option")
-            .forEach(btn => btn.disabled = true);
-
-        $("hintButton").disabled = true;
-        $("nextButton").hidden = false;
-
-        $("questionProgress").style.width =
-            (currentQuestion + 1) /
-            mission.questions.length * 100 + "%";
-
-    } else {
-
-        penalty += 5;
-
-        button.classList.add("wrong");
-        button.disabled = true;
-
-        $("feedback").textContent =
-            "Пока неверно. Попробуй ещё раз. " +
-            "Награда за задание уменьшена на 5 XP.";
-    }
-}
-
-function useHint() {
-
-    if (answered || hintUsed) return;
-
-    hintUsed = true;
-    penalty += 5;
-
-    const q =
-        missions[currentMission]
-            .questions[currentQuestion];
-
-    $("hintText").textContent =
-        "Подсказка: " + q.hint;
-
-    $("hintButton").disabled = true;
-}
-
-function nextQuestion() {
-
-    if (!answered) return;
-
-    currentQuestion++;
-
-    if (
-        currentQuestion <
-        missions[currentMission].questions.length
-    ) {
-
-        renderQuestion();
-
-    } else {
-
-        finishMission();
-    }
-}
-
-function finishMission() {
-
-    if (completed.includes(currentMission)) return;
-
-    totalScore += missionScore;
-
-    completed.push(currentMission);
-
-    missionResults[currentMission] =
-        missionScore;
-
-    updateStats();
-
-    if (completed.length === missions.length) {
-
-        showResult();
-
-    } else {
-
-        renderMap();
-        showScreen("map");
-    }
-}
-
-function showResult() {
-
-    $("finalScore").textContent =
-        totalScore + " / 500 XP";
-
-    if (totalScore >= 450) {
-
-        $("resultIcon").textContent = "🏆";
-
-        $("resultTitle").textContent =
-            "Ведущий веб-дизайнер";
-
-        $("resultMessage").textContent =
-            "Алекс: Ты отлично справился с заданиями! " +
-            "Мы готовы доверить тебе новый проект " +
-            "по развитию цифровой среды города.";
-
-    } else if (totalScore >= 350) {
-
-        $("resultIcon").textContent = "🎖️";
-
-        $("resultTitle").textContent =
-            "Веб-дизайнер";
-
-        $("resultMessage").textContent =
-            "Алекс: Ты успешно завершил стажировку. " +
-            "Продолжай развивать свои навыки " +
-            "и изучать принципы доступного дизайна.";
-
-    } else {
-
-        $("resultIcon").textContent = "🌱";
-
-        $("resultTitle").textContent =
-            totalScore >= 250
-                ? "Начинающий дизайнер"
-                : "Стажёр";
-
-        $("resultMessage").textContent =
-            "Алекс: Ты познакомился с основами " +
-            "веб-дизайна. Повтори материал " +
-            "и попробуй пройти игру ещё раз.";
-    }
-
-    $("resultDetails").innerHTML =
-        missions.map((mission, index) => `
-            <p>
-                ${mission.icon}
-                ${mission.title}:
-                <strong>
-                    ${missionResults[index]} / 100 XP
-                </strong>
-            </p>
-        `).join("");
-
-    if (projectType) {
-
-        const project = document.createElement("p");
-
-        project.textContent =
-            "Выбранный финальный проект: " +
-            projectType;
-
-        $("resultDetails").appendChild(project);
-    }
-
-    showScreen("result");
-}
-
-function restartGame() {
-
-    if (!confirm("Начать игру заново?")) return;
-
-    currentMission = 0;
-    currentQuestion = 0;
-    totalScore = 0;
-    missionScore = 0;
-    penalty = 0;
-    completed = [];
-    missionResults = [];
-    answered = false;
-    hintUsed = false;
-    projectType = "";
-
-    if ("speechSynthesis" in window) {
-        speechSynthesis.cancel();
-    }
-
-    updateStats();
-    showScreen("home");
-}
-
-function toggleSettings() {
-
-    const open =
-        $("settingsPanel").classList.toggle("open");
-
-    $("settingsButton").setAttribute(
-        "aria-expanded",
-        open
-    );
-}
-
-function toggleSetting(setting, enabled) {
-
-    document.body.classList.toggle(
-        setting,
-        enabled
-    );
-}
-
-function readQuestion() {
-
-    if (!("speechSynthesis" in window)) {
-
-        alert(
-            "Озвучивание не поддерживается " +
-            "в этом браузере."
-        );
-
-        return;
-    }
-
-    speechSynthesis.cancel();
-
-    const options = Array.from(
-        $("options").querySelectorAll("button")
-    ).map(button => button.textContent);
-
-    const text = [
-        $("dialogue").textContent,
-        $("question").textContent,
-        ...options
-    ].join(". ");
-
-    const speech =
-        new SpeechSynthesisUtterance(text);
-
-    speech.lang = "ru-RU";
-    speech.rate = 0.85;
-
-    speechSynthesis.speak(speech);
-}
-
-updateStats();
-
-</script>
-
+  <script src="script.js"></script>
 </body>
 </html>
